@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ta-Te-Ti Mundial 2026</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+h1{
+    color:#0a7a33;
+}
+
+#tablero{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:5px;
+    justify-content:center;
+    margin:20px auto;
+}
+
+.casilla{
+    width:100px;
+    height:100px;
+    background:white;
+    border:2px solid #333;
+    font-size:60px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+}
+
+#estado{
+    font-size:20px;
+    margin:15px;
+    font-weight:bold;
+}
+
+button{
+    padding:10px 20px;
+    font-size:16px;
+    cursor:pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>⚽ Ta-Te-Ti Mundial 2026 🏆</h1>
+
+<div id="estado">Turno de X</div>
+
+<div id="tablero"></div>
+
+<button onclick="reiniciar()">Jugar de nuevo</button>
+
+<script>
+
+const tablero = document.getElementById("tablero");
+const estado = document.getElementById("estado");
+
+let turno = "X";
+let juego = ["","","","","","","","",""];
+let terminado = false;
+
+function crearTablero(){
+    tablero.innerHTML = "";
+
+    juego.forEach((valor, indice)=>{
+        const casilla = document.createElement("div");
+        casilla.classList.add("casilla");
+        casilla.textContent = valor;
+
+        casilla.addEventListener("click", ()=>{
+            jugar(indice);
+        });
+
+        tablero.appendChild(casilla);
+    });
+}
+
+function jugar(indice){
+
+    if(juego[indice] !== "" || terminado) return;
+
+    juego[indice] = turno;
+
+    if(verificarGanador()){
+        estado.textContent = "🎉 Ganó " + turno;
+        terminado = true;
+    }
+    else if(!juego.includes("")){
+        estado.textContent = "🤝 Empate";
+        terminado = true;
+    }
+    else{
+        turno = turno === "X" ? "O" : "X";
+        estado.textContent = "Turno de " + turno;
+    }
+
+    crearTablero();
+}
+
+function verificarGanador(){
+
+    const combinaciones = [
+        [0,1,2],
+        [3,4,5],
+        [6,7,8],
+        [0,3,6],
+        [1,4,7],
+        [2,5,8],
+        [0,4,8],
+        [2,4,6]
+    ];
+
+    return combinaciones.some(c =>
+        juego[c[0]] &&
+        juego[c[0]] === juego[c[1]] &&
+        juego[c[1]] === juego[c[2]]
+    );
+}
+
+function reiniciar(){
+    juego = ["","","","","","","","",""];
+    turno = "X";
+    terminado = false;
+    estado.textContent = "Turno de X";
+    crearTablero();
+}
+
+crearTablero();
+
+</script>
+
+</body>
+</html>
